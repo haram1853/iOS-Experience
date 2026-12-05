@@ -288,8 +288,9 @@ private fun WidgetRow() {
 
 @Composable
 private fun AppTile(app: LaunchableApp, onClick: () -> Unit) {
+    val packageManager = LocalContext.current.packageManager
     val icon = remember(app.packageName) {
-        runCatching { app.resolveInfo.loadIcon(LocalContext.current.packageManager).toBitmap(144, 144).asImageBitmap() }.getOrNull()
+        runCatching { app.resolveInfo.loadIcon(packageManager).toBitmap(144, 144).asImageBitmap() }.getOrNull()
     }
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
