@@ -7,6 +7,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -136,6 +137,7 @@ private fun IOSExperienceLauncher(
         modifier = Modifier
             .fillMaxSize()
             .background(background)
+            .animateContentSize()
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .padding(horizontal = 20.dp)
     ) {
@@ -327,7 +329,7 @@ private fun SettingRow(
     onClick: () -> Unit
 ) {
     Surface(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        modifier = Modifier.fillMaxWidth().animateContentSize().clickable(onClick = onClick),
         color = Color.White.copy(alpha = 0.17f),
         shape = RoundedCornerShape(22.dp)
     ) {
@@ -440,7 +442,7 @@ private fun Dock(
     onDrawerClick: () -> Unit
 ) {
     Surface(
-        modifier = Modifier.fillMaxWidth().padding(bottom = 18.dp),
+        modifier = Modifier.fillMaxWidth().animateContentSize().padding(bottom = 18.dp),
         color = Color.White.copy(alpha = 0.24f),
         shape = RoundedCornerShape(30.dp)
     ) {
