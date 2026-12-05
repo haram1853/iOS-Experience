@@ -120,15 +120,17 @@ private fun IOSExperienceLauncher(
     onLaunch: (LaunchableApp) -> Unit
 ) {
     var drawerOpen by remember { mutableStateOf(false) }
+    var settingsOpen by remember { mutableStateOf(false) }
+    var darkMode by remember { mutableStateOf(false) }
+    var compactIcons by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
 
     val background = Brush.verticalGradient(
-        colors = listOf(
-            Color(0xFF17243D),
-            Color(0xFF394D70),
-            Color(0xFF9B9BB2),
-            Color(0xFFE2C9C0)
-        )
+        colors = if (darkMode) {
+            listOf(Color(0xFF080D18), Color(0xFF18243A), Color(0xFF293B56), Color(0xFF40516A))
+        } else {
+            listOf(Color(0xFF17243D), Color(0xFF394D70), Color(0xFF9B9BB2), Color(0xFFE2C9C0))
+        }
     )
 
     Box(
@@ -140,10 +142,18 @@ private fun IOSExperienceLauncher(
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
             Spacer(Modifier.height(18.dp))
-            HeaderBlock()
+            HeaderBlock(onSettings = { settingsOpen = true })
             Spacer(Modifier.height(20.dp))
 
-            if (!drawerOpen) {
+            if (settingsOpen) {
+                SettingsScreen(
+                    darkMode = darkMode,
+                    compactIcons = compactIcons,
+                    onDarkModeChange = { darkMode = it },
+                    onCompactIconsChange = { compactIcons = it },
+                    onBack = { settingsOpen = false }
+                )
+            } else if (!drawerOpen) {
                 WidgetRow()
                 Spacer(Modifier.height(22.dp))
                 Text(
@@ -224,25 +234,118 @@ private fun IOSExperienceLauncher(
 }
 
 @Composable
-private fun HeaderBlock() {
+private fun HeaderBlock(onSettings: () -> Unit) {
     val date = remember {
         SimpleDateFormat("EEEE, d MMMM", Locale("ru")).format(Date())
             .replaceFirstChar { it.uppercase() }
     }
-    Column {
-        Text(
-            text = date,
-            color = Color.White.copy(alpha = 0.82f),
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Medium
-        )
-        Text(
-            text = "Добрый день",
-            color = Color.White,
-            fontSize = 34.sp,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = (-1).sp
-        )
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = date,
+                color = Color.White.copy(alpha = 0.82f),
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium
+            )
+            Text(
+                text = "Добрый день",
+                color = Color.White,
+                fontSize = 34.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = (-1).sp
+            )
+        }
+        Surface(
+            modifier = Modifier.size(46.dp).clickable(onClick = onSettings),
+            color = Color.White.copy(alpha = 0.20f),
+            shape = CircleShape
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(Icons.Default.Settings, contentDescription = "Настройки", tint = Color.White)
+            }
+        }
+    }
+}
+
+
+@Composable
+private fun SettingsScreen(
+    darkMode: Boolean,
+    compactIcons: Boolean,
+    onDarkModeChange: (Boolean) -> Unit,
+    onCompactIconsChange: (Boolean) -> Unit,
+    onBack: () -> Unit
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("Настройки", color = Color.White, fontSize = 25.sp,
+                fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text("Готово", color = Color.White, modifier = Modifier.clickable(onClick = onBack))
+        }
+        Spacer(Modifier.height(18.dp))
+        SettingRow("Тёмный фон", "Более глубокая ночная палитра", darkMode) {
+            onDarkModeChange(!darkMode)
+        }
+        Spacer(Modifier.height(10.dp))
+        SettingRow("Компактный вид", "Уменьшить визуальный размер элементов", compactIcons) {
+            onCompactIconsChange(!compactIcons)
+        }
+        Spacer(Modifier.height(18.dp))
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            color = Color.White.copy(alpha = 0.14f),
+            shape = RoundedCornerShape(22.dp)
+        ) {
+            Column(Modifier.padding(16.dp)) {
+                Text("О приложении", color = Color.White, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(5.dp))
+                Text(
+                    "iOS Experience 0.1.0 • независимый Android-лаунчер. Системные функции Android и One UI остаются под управлением системы.",
+                    color = Color.White.copy(alpha = 0.78f), fontSize = 13.sp
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingRow(
+    title: String,
+    subtitle: String,
+    enabled: Boolean,
+    onClick: () -> Unit
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        color = Color.White.copy(alpha = 0.17f),
+        shape = RoundedCornerShape(22.dp)
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 15.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(title, color = Color.White, fontWeight = FontWeight.SemiBold)
+                Text(subtitle, color = Color.White.copy(alpha = 0.72f), fontSize = 12.sp)
+            }
+            Surface(
+                color = if (enabled) Color(0xFF8FD3B8) else Color.White.copy(alpha = 0.25f),
+                shape = CircleShape
+            ) {
+                Text(
+                    if (enabled) "ВКЛ" else "ВЫКЛ",
+                    color = if (enabled) Color(0xFF10251D) else Color.White,
+                    fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                )
+            }
+        }
     }
 }
 
