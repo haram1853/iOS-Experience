@@ -173,7 +173,7 @@ private fun IOSExperienceLauncher(
                     verticalArrangement = Arrangement.spacedBy(18.dp)
                 ) {
                     items(favorites, key = { it.packageName }) { app ->
-                        AppTile(app = app, onClick = { onLaunch(app) })
+                        AppTile(app = app, compact = compactIcons, onClick = { onLaunch(app) })
                     }
                 }
                 Dock(
@@ -225,7 +225,7 @@ private fun IOSExperienceLauncher(
                     verticalArrangement = Arrangement.spacedBy(18.dp)
                 ) {
                     items(filtered, key = { it.packageName }) { app ->
-                        AppTile(app = app, onClick = { onLaunch(app) })
+                        AppTile(app = app, compact = compactIcons, onClick = { onLaunch(app) })
                     }
                 }
             }
@@ -391,7 +391,7 @@ private fun WidgetRow() {
 }
 
 @Composable
-private fun AppTile(app: LaunchableApp, onClick: () -> Unit) {
+private fun AppTile(app: LaunchableApp, compact: Boolean = false, onClick: () -> Unit) {
     val packageManager = LocalContext.current.packageManager
     val icon = remember(app.packageName) {
         runCatching { app.resolveInfo.loadIcon(packageManager).toBitmap(144, 144).asImageBitmap() }.getOrNull()
@@ -401,8 +401,8 @@ private fun AppTile(app: LaunchableApp, onClick: () -> Unit) {
         modifier = Modifier.clickable(onClick = onClick)
     ) {
         Surface(
-            modifier = Modifier.size(58.dp),
-            shape = RoundedCornerShape(17.dp),
+            modifier = Modifier.size(if (compact) 50.dp else 58.dp),
+            shape = RoundedCornerShape(if (compact) 15.dp else 17.dp),
             color = Color.White.copy(alpha = 0.20f)
         ) {
             if (icon != null) {
@@ -421,7 +421,7 @@ private fun AppTile(app: LaunchableApp, onClick: () -> Unit) {
         Text(
             text = app.label,
             color = Color.White,
-            fontSize = 11.sp,
+            fontSize = if (compact) 10.sp else 11.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
