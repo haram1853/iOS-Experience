@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.ResolveInfo
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.animation.animateContentSize
@@ -123,14 +124,22 @@ private fun IOSExperienceLauncher(
     var settingsOpen by remember { mutableStateOf(false) }
     var darkMode by remember { mutableStateOf(preferences.getBoolean("dark_mode", false)) }
     var compactIcons by remember { mutableStateOf(preferences.getBoolean("compact_icons", false)) }
+    var wallpaperStyle by remember { mutableStateOf(preferences.getInt("wallpaper_style", 0)) }
     var query by remember { mutableStateOf("") }
 
+    BackHandler(enabled = drawerOpen || settingsOpen) {
+        if (settingsOpen) settingsOpen = false else drawerOpen = false
+    }
+
+    val wallpaperColors = when (wallpaperStyle) {
+        1 -> listOf(Color(0xFF063B4A), Color(0xFF147C83), Color(0xFF86BDB2), Color(0xFFE0D9C7))
+        2 -> listOf(Color(0xFF21143F), Color(0xFF563B83), Color(0xFF9A7DB7), Color(0xFFE5C8D4))
+        else -> listOf(Color(0xFF17243D), Color(0xFF394D70), Color(0xFF9B9BB2), Color(0xFFE2C9C0))
+    }
     val background = Brush.verticalGradient(
         colors = if (darkMode) {
             listOf(Color(0xFF080D18), Color(0xFF18243A), Color(0xFF293B56), Color(0xFF40516A))
-        } else {
-            listOf(Color(0xFF17243D), Color(0xFF394D70), Color(0xFF9B9BB2), Color(0xFFE2C9C0))
-        }
+        } else wallpaperColors
     )
 
     Box(
@@ -150,6 +159,11 @@ private fun IOSExperienceLauncher(
                 SettingsScreen(
                     darkMode = darkMode,
                     compactIcons = compactIcons,
+                    wallpaperStyle = wallpaperStyle,
+                    onWallpaperChange = {
+                        wallpaperStyle = (wallpaperStyle + 1) % 3
+                        preferences.edit().putInt("wallpaper_style", wallpaperStyle).apply()
+                    },
                     onDarkModeChange = {
                         darkMode = it
                         preferences.edit().putBoolean("dark_mode", it).apply()
@@ -282,6 +296,8 @@ private fun HeaderBlock(onSettings: () -> Unit) {
 private fun SettingsScreen(
     darkMode: Boolean,
     compactIcons: Boolean,
+    wallpaperStyle: Int,
+    onWallpaperChange: () -> Unit,
     onDarkModeChange: (Boolean) -> Unit,
     onCompactIconsChange: (Boolean) -> Unit,
     onBack: () -> Unit
@@ -302,6 +318,28 @@ private fun SettingsScreen(
         Spacer(Modifier.height(10.dp))
         SettingRow("Компактный вид", "Уменьшить визуальный размер элементов", compactIcons) {
             onCompactIconsChange(!compactIcons)
+        }
+        Spacer(Modifier.height(10.dp))
+        val wallpaperName = when (wallpaperStyle) {
+            1 -> "Океан"
+            2 -> "Сумерки"
+            else -> "Рассвет"
+        }
+        Surface(
+            modifier = Modifier.fillMaxWidth().clickable(onClick = onWallpaperChange),
+            color = Color.White.copy(alpha = 0.17f),
+            shape = RoundedCornerShape(22.dp)
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 15.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Палитра обоев", color = Color.White, fontWeight = FontWeight.SemiBold)
+                    Text("Выбрано: $wallpaperName", color = Color.White.copy(alpha = 0.72f), fontSize = 12.sp)
+                }
+                Text("СМЕНИТЬ", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            }
         }
         Spacer(Modifier.height(18.dp))
         Surface(
