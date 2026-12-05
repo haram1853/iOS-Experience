@@ -24,7 +24,7 @@ Open this repository in Android Studio and let Gradle sync, then run the `app` c
 
 Or build from a terminal with:
 ```bash
-./gradlew assembleDebug
+gradle assembleDebug
 ```
 
 The debug APK is produced at:
