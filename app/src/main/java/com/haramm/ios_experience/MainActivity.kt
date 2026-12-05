@@ -1,5 +1,6 @@
 package com.haramm.ios_experience
 
+import android.content.Context
 import android.content.Intent
 import android.content.pm.ResolveInfo
 import android.os.Bundle
@@ -119,10 +120,14 @@ private fun IOSExperienceLauncher(
     apps: List<LaunchableApp>,
     onLaunch: (LaunchableApp) -> Unit
 ) {
+    val context = LocalContext.current
+    val preferences = remember {
+        context.getSharedPreferences("launcher_preferences", Context.MODE_PRIVATE)
+    }
     var drawerOpen by remember { mutableStateOf(false) }
     var settingsOpen by remember { mutableStateOf(false) }
-    var darkMode by remember { mutableStateOf(false) }
-    var compactIcons by remember { mutableStateOf(false) }
+    var darkMode by remember { mutableStateOf(preferences.getBoolean("dark_mode", false)) }
+    var compactIcons by remember { mutableStateOf(preferences.getBoolean("compact_icons", false)) }
     var query by remember { mutableStateOf("") }
 
     val background = Brush.verticalGradient(
@@ -149,8 +154,14 @@ private fun IOSExperienceLauncher(
                 SettingsScreen(
                     darkMode = darkMode,
                     compactIcons = compactIcons,
-                    onDarkModeChange = { darkMode = it },
-                    onCompactIconsChange = { compactIcons = it },
+                    onDarkModeChange = {
+                        darkMode = it
+                        preferences.edit().putBoolean("dark_mode", it).apply()
+                    },
+                    onCompactIconsChange = {
+                        compactIcons = it
+                        preferences.edit().putBoolean("compact_icons", it).apply()
+                    },
                     onBack = { settingsOpen = false }
                 )
             } else if (!drawerOpen) {
