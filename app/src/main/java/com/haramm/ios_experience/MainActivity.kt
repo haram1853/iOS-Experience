@@ -193,15 +193,21 @@ private fun IOSExperienceLauncher(
                 Spacer(Modifier.height(12.dp))
 
                 val favorites = apps.take(8)
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(4),
-                    modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(bottom = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(18.dp)
-                ) {
-                    items(favorites, key = { it.packageName }) { app ->
-                        AppTile(app = app, compact = compactIcons, onClick = { onLaunch(app) })
+                if (favorites.isEmpty()) {
+                    Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        Text("Здесь появятся установленные приложения", color = Color.White.copy(alpha = 0.8f))
+                    }
+                } else {
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(4),
+                        modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(bottom = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(18.dp)
+                    ) {
+                        items(favorites, key = { it.packageName }) { app ->
+                            AppTile(app = app, compact = compactIcons, onClick = { onLaunch(app) })
+                        }
                     }
                 }
                 Dock(
@@ -245,15 +251,21 @@ private fun IOSExperienceLauncher(
                 )
                 Spacer(Modifier.height(12.dp))
                 val filtered = apps.filter { it.label.contains(query, ignoreCase = true) }
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(4),
-                    modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(bottom = 24.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(18.dp)
-                ) {
-                    items(filtered, key = { it.packageName }) { app ->
-                        AppTile(app = app, compact = compactIcons, onClick = { onLaunch(app) })
+                if (filtered.isEmpty()) {
+                    Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        Text("Приложения не найдены", color = Color.White.copy(alpha = 0.8f))
+                    }
+                } else {
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(4),
+                        modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(bottom = 24.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(18.dp)
+                    ) {
+                        items(filtered, key = { it.packageName }) { app ->
+                            AppTile(app = app, compact = compactIcons, onClick = { onLaunch(app) })
+                        }
                     }
                 }
             }
