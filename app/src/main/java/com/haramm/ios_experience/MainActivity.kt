@@ -68,6 +68,8 @@ private data class LaunchableApp(
 )
 
 class MainActivity : ComponentActivity() {
+    private var launchableApps by mutableStateOf<List<LaunchableApp>>(emptyList())
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.statusBarColor = android.graphics.Color.TRANSPARENT
@@ -79,11 +81,16 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme {
                 IOSExperienceLauncher(
-                    apps = loadLaunchableApps(),
+                    apps = launchableApps,
                     onLaunch = ::launchApp
                 )
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        launchableApps = loadLaunchableApps()
     }
 
     private fun loadLaunchableApps(): List<LaunchableApp> {
